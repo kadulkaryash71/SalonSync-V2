@@ -1,0 +1,97 @@
+<!-- templates/home.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="jumbotron bg-light p-5 rounded">
+    <h1 class="display-4">Welcome to Our Beauty Parlour</h1>
+    <p class="lead">Experience premium beauty services with our expert stylists</p>
+    <hr class="my-4">
+    <p>Book your appointment today and transform your look!</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'appointment_create' %}" role="button">Book Now</a>
+    <a class="btn btn-outline-secondary btn-lg" href="{% url 'stylist_list' %}" role="button">View Stylists</a>
+</div>
+
+<!-- Top Stylists -->
+<section class="my-5">
+    <h2>Our Top Stylists</h2>
+    <div class="row">
+        {% for stylist in top_stylists %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                {% if stylist.profile_image %}
+                <img src="{{ stylist.profile_image.url }}" class="card-img-top" alt="{{ stylist.user.get_full_name }}">
+                {% else %}
+                <div class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <h3>{{ stylist.user.get_full_name|first }}</h3>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ stylist.user.get_full_name }}</h5>
+                    <p class="card-text">{{ stylist.specialization }}</p>
+                    <p class="card-text">
+                        <small class="text-muted">
+                            ⭐ {{ stylist.rating }}/5.0 ({{ stylist.total_ratings }} reviews)
+                        </small>
+                    </p>
+                    <a href="{% url 'stylist_detail' stylist.pk %}" class="btn btn-sm btn-outline-primary">View Profile</a>
+                    <a href="{% url 'appointment_create' %}?stylist={{ stylist.pk }}" class="btn btn-sm btn-primary">Book</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Featured Services -->
+<section class="my-5">
+    <h2>Our Services</h2>
+    <div class="row">
+        {% for service in featured_services %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ service.name }}</h5>
+                    <p class="card-text">{{ service.description|truncatewords:15 }}</p>
+                    <p class="card-text">
+                        <strong>${{ service.price }}</strong> • {{ service.duration_minutes }} mins
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+        <a href="{% url 'service_list' %}" class="btn btn-outline-primary">View All Services</a>
+    </div>
+</section>
+
+<!-- Recent Reviews -->
+<section class="my-5">
+    <h2>What Our Customers Say</h2>
+    <div class="row">
+        {% for review in recent_reviews %}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="card-subtitle mb-2">
+                            {{ review.appointment.customer.user.get_full_name }}
+                        </h6>
+                        <span class="text-warning">
+                            {% for i in "12345"|slice:":"|make_list %}
+                                {% if forloop.counter <= review.rating %}⭐{% endif %}
+                            {% endfor %}
+                        </span>
+                    </div>
+                    <p class="card-text">{{ review.comment|truncatewords:20 }}</p>
+                    <small class="text-muted">
+                        Stylist: {{ review.appointment.stylist.user.get_full_name }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,110 @@
+<!-- templates/appointments/list.html -->
+{% extends 'base.html' %}
+
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+    <h2>My Appointments</h2>
+
+    <!-- Filter by status -->
+    <div class="mb-3">
+        <a href="{% url 'appointment_list' %}" class="btn btn-sm btn-outline-primary">All</a>
+        <a href="?status=pending" class="btn btn-sm btn-outline-warning">Pending</a>
+        <a href="?status=confirmed" class="btn btn-sm btn-outline-success">Confirmed</a>
+        <a href="?status=completed" class="btn btn-sm btn-outline-info">Completed</a>
+        <a href="?status=cancelled" class="btn btn-sm btn-outline-danger">Cancelled</a>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    {% if upcoming_appointments %}
+        <h3 class="mt-4">Upcoming Appointments</h3>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Stylist</th>
+                        <th>Services</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in upcoming_appointments %}
+                    <tr>
+                        <td>
+                            {{ appointment.appointment_date|date:"M d, Y" }}<br>
+                            <small>{{ appointment.start_time|time:"g:i A" }}</small>
+                        </td>
+                        <td>{{ appointment.stylist.user.get_full_name }}</td>
+                        <td>
+                            {% for service in appointment.services.all %}
+                                {{ service.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if appointment.status == 'confirmed' %}success{% elif appointment.status == 'pending' %}warning{% else %}secondary{% endif %}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </td>
+                        <td>${{ appointment.total_price }}</td>
+                        <td>
+                            <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-sm btn-info">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+    <!-- Past Appointments -->
+    {% if past_appointments %}
+        <h3 class="mt-4">Past Appointments</h3>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Stylist</th>
+                        <th>Services</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in past_appointments %}
+                    <tr>
+                        <td>
+                            {{ appointment.appointment_date|date:"M d, Y" }}<br>
+                            <small>{{ appointment.start_time|time:"g:i A" }}</small>
+                        </td>
+                        <td>{{ appointment.stylist.user.get_full_name }}</td>
+                        <td>
+                            {% for service in appointment.services.all %}
+                                {{ service.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if appointment.status == 'completed' %}success{% elif appointment.status == 'cancelled' %}danger{% else %}secondary{% endif %}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-sm btn-info">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+    {% if not upcoming_appointments and not past_appointments %}
+        <div class="alert alert-info">
+            <p>You don't have any appointments yet.</p>
+            <a href="{% url 'appointment_create' %}" class="btn btn-primary">Book Your First Appointment</a>
+        </div>
+    {% endif %}
+{% endblock %}

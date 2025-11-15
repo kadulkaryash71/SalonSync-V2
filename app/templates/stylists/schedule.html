@@ -1,0 +1,78 @@
+<!-- templates/stylists/schedule.html -->
+{% extends 'base.html' %}
+
+{% block title %}My Schedule{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>My Schedule</h2>
+    </div>
+    <div class="col text-end">
+        <a href="{% url 'stylist_dashboard' %}" class="btn btn-outline-primary">Back to Dashboard</a>
+    </div>
+</div>
+
+<!-- Week Navigation -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <a href="?date={{ prev_week|date:'Y-m-d' }}" class="btn btn-outline-secondary">← Previous Week</a>
+            <h4>{{ week_start|date:"M d" }} - {{ week_end|date:"M d, Y" }}</h4>
+            <a href="?date={{ next_week|date:'Y-m-d' }}" class="btn btn-outline-secondary">Next Week →</a>
+        </div>
+    </div>
+</div>
+
+<!-- Weekly Calendar Grid -->
+<div class="row">
+    {% for day, appointments in week_appointments.items %}
+    <div class="col-md-12 mb-3">
+        <div class="card {% if day == selected_date %}border-primary{% endif %}">
+            <div class="card-header {% if day == selected_date %}bg-primary text-white{% endif %}">
+                <h5 class="mb-0">
+                    {{ day|date:"l, M d" }}
+                    {% if day == selected_date %}(Today){% endif %}
+                    <span class="badge bg-secondary float-end">{{ appointments|length }} appointments</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if appointments %}
+                <div class="list-group">
+                    {% for appointment in appointments %}
+                    <div class="list-group-item">
+                        <div class="row align-items-center">
+                            <div class="col-md-2">
+                                <strong>{{ appointment.start_time|time:"g:i A" }}</strong><br>
+                                <small class="text-muted">{{ appointment.end_time|time:"g:i A" }}</small>
+                            </div>
+                            <div class="col-md-3">
+                                {{ appointment.customer.user.get_full_name }}<br>
+                                <small class="text-muted">{{ appointment.customer.user.phone_number }}</small>
+                            </div>
+                            <div class="col-md-4">
+                                {% for service in appointment.services.all %}
+                                    <span class="badge bg-info">{{ service.name }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-2">
+                                <span class="badge bg-{% if appointment.status == 'confirmed' %}success{% elif appointment.status == 'pending' %}warning{% elif appointment.status == 'completed' %}primary{% else %}secondary{% endif %}">
+                                    {{ appointment.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="col-md-1">
+                                <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No appointments scheduled</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

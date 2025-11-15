@@ -1,0 +1,96 @@
+<!-- app/templates/auth/stylist_login.html -->
+{% extends 'base.html' %}
+
+{% block title %}Stylist Login - Beauty Parlour{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-primary">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h3 class="mb-0">👨‍💼 Stylist Portal</h3>
+            </div>
+            <div class="card-body p-5">
+                <p class="text-center text-muted mb-4">
+                    Sign in to access your dashboard
+                </p>
+                
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <strong>Login failed!</strong> Please check your username and password.
+                    </div>
+                {% endif %}
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input 
+                            type="text" 
+                            name="username" 
+                            class="form-control form-control-lg" 
+                            id="username"
+                            placeholder="Enter your username"
+                            required
+                            autofocus
+                        >
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <input 
+                            type="password" 
+                            name="password" 
+                            class="form-control form-control-lg" 
+                            id="password"
+                            placeholder="Enter your password"
+                            required
+                        >
+                    </div>
+                    
+                    <input type="hidden" name="next" value="{{ next }}">
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            Sign In to Dashboard
+                        </button>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <div class="text-center">
+                    <p class="mb-2">
+                        <a href="{% url 'stylist_password_reset' %}" class="text-decoration-none">
+                            Forgot your password?
+                        </a>
+                    </p>
+                    <p class="mb-0 small text-muted">
+                        Need access? Contact the parlour administrator
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Customer Login Link -->
+        <div class="text-center mt-3">
+            <p class="text-muted">
+                Are you a customer? 
+                <a href="{% url 'login' %}" class="text-decoration-none fw-bold">
+                    Customer Login →
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

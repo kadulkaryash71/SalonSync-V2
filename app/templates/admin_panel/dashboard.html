@@ -1,0 +1,243 @@
+<!-- templates/admin_panel/dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>🏢 Parlour Admin Dashboard</h2>
+    </div>
+    <div class="col text-end">
+        <a href="{% url 'admin_all_appointments' %}" class="btn btn-primary">All Appointments</a>
+        <a href="{% url 'admin_reports' %}" class="btn btn-success">Reports</a>
+        <a href="{% url 'admin:index' %}" class="btn btn-outline-dark">Django Admin</a>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Customers</h5>
+                <h2>{{ stats.total_customers }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Total Stylists</h5>
+                <h2>{{ stats.total_stylists }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Total Appointments</h5>
+                <h2>{{ stats.total_appointments }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Month Revenue</h5>
+                <h2>${{ stats.month_revenue }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Update app/templates/admin_panel/dashboard.html -->
+<!-- Add this after the statistics cards -->
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'manage_stylists' %}" class="list-group-item list-group-item-action">
+                    👥 Manage Stylists
+                </a>
+                <a href="{% url 'manage_services' %}" class="list-group-item list-group-item-action">
+                    💇 Manage Services
+                </a>
+                <a href="{% url 'admin_all_appointments' %}" class="list-group-item list-group-item-action">
+                    📅 View All Appointments
+                </a>
+                <a href="{% url 'admin_reports' %}" class="list-group-item list-group-item-action">
+                    📊 View Reports
+                </a>
+                <a href="{% url 'admin:index' %}" class="list-group-item list-group-item-action">
+                    ⚙️ Django Admin Panel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Today's Statistics</h5>
+                <p class="mb-1">Total Appointments: <strong>{{ stats.today_appointments }}</strong></p>
+                <p class="mb-0">Pending Approvals: <strong class="text-warning">{{ stats.pending_count }}</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Appointments -->
+{% if pending_appointments %}
+<div class="card mb-4">
+    <div class="card-header bg-warning">
+        <h5 class="mb-0">⚠️ Pending Appointments Requiring Attention</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Stylist</th>
+                        <th>Date & Time</th>
+                        <th>Services</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in pending_appointments|slice:":10" %}
+                    <tr>
+                        <td>{{ appointment.customer.user.get_full_name }}</td>
+                        <td>{{ appointment.stylist.user.get_full_name }}</td>
+                        <td>
+                            {{ appointment.appointment_date|date:"M d, Y" }}<br>
+                            <small>{{ appointment.start_time|time:"g:i A" }}</small>
+                        </td>
+                        <td>
+                            {% for service in appointment.services.all %}
+                                {{ service.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td>${{ appointment.total_price }}</td>
+                        <td>
+                            <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-sm btn-info">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Today's Appointments -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">📅 Today's Appointments</h5>
+    </div>
+    <div class="card-body">
+        {% if todays_appointments %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Customer</th>
+                        <th>Stylist</th>
+                        <th>Services</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in todays_appointments %}
+                    <tr>
+                        <td>{{ appointment.start_time|time:"g:i A" }}</td>
+                        <td>{{ appointment.customer.user.get_full_name }}</td>
+                        <td>{{ appointment.stylist.user.get_full_name }}</td>
+                        <td>
+                            {% for service in appointment.services.all %}
+                                <span class="badge bg-secondary">{{ service.name }}</span>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if appointment.status == 'confirmed' %}success{% elif appointment.status == 'in_progress' %}warning{% elif appointment.status == 'completed' %}primary{% else %}secondary{% endif %}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </td>
+                        <td>${{ appointment.total_price }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No appointments today.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Top Performing Stylists -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">🌟 Top Performing Stylists This Month</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Stylist</th>
+                        <th>Rating</th>
+                        <th>Appointments This Month</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stylist in top_stylists %}
+                    <tr>
+                        <td>{{ stylist.user.get_full_name }}</td>
+                        <td>⭐ {{ stylist.rating }}/5.0</td>
+                        <td>{{ stylist.month_appointments }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Reviews -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">💬 Recent Customer Reviews</h5>
+    </div>
+    <div class="card-body">
+        {% for review in recent_reviews|slice:":5" %}
+        <div class="mb-3 pb-3 border-bottom">
+            <div class="d-flex justify-content-between">
+                <strong>{{ review.appointment.customer.user.get_full_name }}</strong>
+                <span class="text-warning">
+                    {% for i in "12345"|slice:":"|make_list %}
+                        {% if forloop.counter <= review.rating %}⭐{% endif %}
+                    {% endfor %}
+                </span>
+            </div>
+            <p class="mb-1">{{ review.comment }}</p>
+            <small class="text-muted">
+                Stylist: {{ review.appointment.stylist.user.get_full_name }} • 
+                {{ review.created_at|date:"M d, Y" }}
+            </small>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
